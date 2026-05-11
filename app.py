@@ -8,7 +8,30 @@ from dotenv import load_dotenv
 from datetime import datetime
 
 load_dotenv()
-ACCESS_TOKEN = os.getenv("STRAVA_ACCESS_TOKEN")
+
+def get_valid_token():
+    try:
+        client_id = st.secrets["STRAVA_CLIENT_ID"]
+        client_secret = st.secrets["STRAVA_CLIENT_SECRET"]
+        refresh_token = st.secrets["STRAVA_REFRESH_TOKEN"]
+    except:
+        client_id = os.getenv("STRAVA_CLIENT_ID")
+        client_secret = os.getenv("STRAVA_CLIENT_SECRET")
+        refresh_token = os.getenv("STRAVA_REFRESH_TOKEN")
+
+    response = requests.post(
+        "https://www.strava.com/oauth/token",
+        data={
+            "client_id": client_id,
+            "client_secret": client_secret,
+            "refresh_token": refresh_token,
+            "grant_type": "refresh_token",
+        }
+    )
+    data = response.json()
+    return data["access_token"]
+
+ACCESS_TOKEN = get_valid_token()
 
 # ─── ESTILO GLOBAL ───────────────────────────────────────────────────────────
 st.set_page_config(page_title="Strava Dashboard", page_icon="🔥", layout="wide")
